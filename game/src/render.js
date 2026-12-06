@@ -547,7 +547,7 @@ export function drawHowTo(ctx, state) {
     ['FINDS CHANGE THE ROUTE', 'Ice giants refill your tanks. Echo relics sing out a hidden Prime World. Derelicts carry upgrades. Ember worlds pay rich data and scorch the hull.'],
     ['LOSE', 'Hull gone, days gone, or fuel gone with no drift left to save you: the Veil keeps the ship.'],
   ];
-  let y = 138;
+  let y = 130;
   ctx.textAlign = 'left';
   for (const [head, body] of rows) {
     ctx.fillStyle = COLORS.scan;
@@ -556,12 +556,12 @@ export function drawHowTo(ctx, state) {
     ctx.fillStyle = COLORS.ink;
     ctx.font = "14.5px 'Segoe UI', system-ui, sans-serif";
     wrapTextLeft(ctx, body, 108, y + 19, MAP_W - 216, 18, 2);
-    y += 56;
+    y += 51;
   }
   ctx.textAlign = 'center';
   ctx.fillStyle = COLORS.good;
   ctx.font = "700 17px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillText('ENTER \u2014 launch        ESC / H \u2014 back', MAP_W / 2, MAP_H - 66);
+  ctx.fillText('ENTER \u2014 launch        ESC / H \u2014 back', MAP_W / 2, MAP_H - 60);
 }
 
 function wrapTextLeft(ctx, text, x, y, maxW, lineH, maxLines) {

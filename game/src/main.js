@@ -401,8 +401,10 @@ const input = createInput(canvas, onCanvasClick);
 function frame(now) {
   const dt = Math.min(0.033, (now - lastNow) / 1000 || 0.016);
   lastNow = now;
-  handlePresses();
-  step(dt);
+  if (!shotMode) {
+    handlePresses();
+    step(dt);
+  }
   if (state.paused) state.prompt = 'PAUSED \u2014 P to resume';
   drawScene(ctx, state);
   if (state.screen === 'title') drawTitle(ctx, state);

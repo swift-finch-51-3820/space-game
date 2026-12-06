@@ -4,8 +4,9 @@
 // home, the how-to screen, and the victory card. Nothing here is drawn
 // that the game cannot draw; it only places the ship and settles the log.
 
-import { ECONOMY } from './config.js';
+import { ECONOMY, WORLD_W, WORLD_H } from './config.js';
 import { KINDS } from './world.js';
+import { computeCamera } from './render.js';
 
 function bodiesOf(state, kind) {
   return state.world.bodies.filter((b) => b.kind === kind);
@@ -41,7 +42,13 @@ function stagePlay(state, panel) {
   state.data = 132;
   state.fuel = 64;
   state.days = 18.4;
-  placeShipNear(state, prime, -330, 150, -0.42);
+  // approach the charted prime from the direction of open space, so the
+  // ship stays inside the Veil wherever the seed happened to plant it
+  const dx = prime.x < WORLD_W / 2 ? 330 : -330;
+  const dy = prime.y < WORLD_H / 2 ? 150 : -150;
+  placeShipNear(state, prime, dx, dy, Math.atan2(-dy, -dx));
+  state.ship.x = Math.max(60, Math.min(WORLD_W - 60, state.ship.x));
+  state.ship.y = Math.max(60, Math.min(WORLD_H - 60, state.ship.y));
   revealNear(state, state.ship.x, state.ship.y, 620);
   const target = primes(state).find((b) => !b.surveyed) || prime;
   state.target = target;
@@ -68,10 +75,22 @@ function stagePlay(state, panel) {
   state.started = true;
 }
 
-// A survey coming home: the Lark settled in an ice giant's orbit ring, the
+// A survey coming home: the Lark settled on an ice giant's orbit ring, the
 // banner up, the tanks refilled, the next Prime World already targeted.
+// The ice giant chosen is the one with the most company on the chart.
 function stageDiscovery(state, panel) {
-  const ice = bodiesOf(state, 'ice')[1] || bodiesOf(state, 'ice')[0];
+  const ices = bodiesOf(state, 'ice');
+  const others = ices.filter((b) => b !== ices[0]);
+  const pool = others.length ? others : ices;
+  let ice = pool[0];
+  let bestCount = -1;
+  for (const candidate of pool) {
+    const count = state.world.bodies.filter((b) => Math.hypot(b.x - candidate.x, b.y - candidate.y) < 780).length;
+    if (count > bestCount) {
+      bestCount = count;
+      ice = candidate;
+    }
+  }
   const prime = primes(state)[0];
   prime.surveyed = true;
   ice.surveyed = true;
@@ -80,10 +99,11 @@ function stageDiscovery(state, panel) {
   state.data = 148;
   state.fuel = 86;
   state.days = 26.2;
-  placeShipNear(state, ice, ice.radius + 40, -18, 2.6);
-  state.ship.vx = 6;
-  state.ship.vy = 10;
-  revealNear(state, ice.x, ice.y, 700);
+  const orbitR = ice.radius + 54;
+  placeShipNear(state, ice, orbitR * 0.58, -orbitR * 0.55, -0.6);
+  state.ship.vx = 0;
+  state.ship.vy = 0;
+  revealNear(state, ice.x, ice.y, 760);
   state.target = primes(state).find((b) => !b.surveyed) || null;
   state.banner = {
     title: 'SURVEYED \u2014 ' + ice.name.toUpperCase(),
@@ -136,6 +156,7 @@ export function applyShot(state, panel, name) {
   else if (name === 'howto') stageHowTo(state, panel);
   else if (name === 'end') stageEnd(state, panel);
   else stagePlay(state, panel);
+  computeCamera(state);
   panel.setResources(state);
   panel.setTarget(state);
   panel.setUpgrades(state);
