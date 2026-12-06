@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Driftward — Chart the Veiled Expanse</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #02040a; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #dfe7f5;
+    display: flex;
+    justify-content: center;
+  }
+  #stage { width: 1280px; height: 720px; background: #04060f; display: flex; flex-direction: column; }
+  #topbar {
+    height: 52px; flex: 0 0 52px; display: flex; align-items: center; gap: 18px;
+    padding: 0 18px; background: #0a1122; border-bottom: 1px solid #22345c;
+  }
+  #topbar .game-name { font-weight: 800; letter-spacing: 3px; color: #ffcf5c; font-size: 19px; }
+  #topbar .ship-name { color: #9fb6dd; font-size: 13px; letter-spacing: 1px; }
+  #topbar .spacer { flex: 1; }
+  #charter { font-size: 14.5px; color: #dfe7f5; }
+  #charter b { color: #ffcf5c; }
+  #dayclock { font-size: 14.5px; color: #dfe7f5; }
+  #dayclock b { color: #5ee6ff; }
+  #dayclock.low b { color: #ff6b6b; }
+  #mid { flex: 1; display: flex; min-height: 0; }
+  #map { width: 892px; height: 616px; display: block; background: #04060f; cursor: crosshair; }
+  #panel {
+    width: 388px; flex: 0 0 388px; background: #0a1122; border-left: 1px solid #22345c;
+    padding: 13px 15px; display: flex; flex-direction: column; gap: 11px; overflow: hidden;
+  }
+  #panel h2 {
+    font-size: 11.5px; letter-spacing: 2.2px; color: #7286a8; font-weight: 700;
+    border-bottom: 1px solid #1b2a4a; padding-bottom: 4px; margin-bottom: 6px;
+  }
+  .gauge { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; font-size: 13.5px; }
+  .gauge .gname { width: 44px; font-weight: 700; letter-spacing: 1px; }
+  .gauge .track { flex: 1; height: 13px; background: #131f3a; border: 1px solid #22345c; border-radius: 6px; overflow: hidden; }
+  .gauge .fill { height: 100%; transition: width 0.15s linear; }
+  #fuelFill { background: linear-gradient(90deg, #b35c1e, #ffb35c); }
+  #hullFill { background: linear-gradient(90deg, #2e7d4f, #6dffa8); }
+  .gauge .gnum { width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+  .gauge.low .gnum { color: #ff6b6b; font-weight: 700; }
+  #dataRow { display: flex; align-items: center; gap: 9px; font-size: 13.5px; }
+  #dataRow .gname { width: 44px; font-weight: 700; letter-spacing: 1px; }
+  #dataValue { color: #e3b8ff; font-weight: 700; font-size: 16px; }
+  #dataRow .note { color: #7286a8; font-size: 12px; }
+  #targetCard { font-size: 13.5px; line-height: 1.45; min-height: 86px; }
+  #targetCard .tname { font-size: 16.5px; font-weight: 700; color: #ffd166; }
+  #targetCard .tkind { color: #9fb6dd; }
+  #targetCard .trow { display: flex; justify-content: space-between; color: #cfe0f7; }
+  #targetCard .trow b { font-variant-numeric: tabular-nums; }
+  #targetCard .none { color: #7286a8; }
+  #upgradesList { font-size: 13px; color: #9fb6dd; line-height: 1.5; }
+  #upgradesList .fitted { color: #6dffa8; }
+  #logWrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  #log { list-style: none; overflow: hidden; font-size: 12.8px; line-height: 1.42; }
+  #log li { padding: 4px 0 4px 8px; border-left: 3px solid #22345c; margin-bottom: 5px; color: #c6d4ec; }
+  #log li .lday { color: #5ee6ff; font-weight: 700; margin-right: 5px; }
+  #log li.good { border-left-color: #6dffa8; }
+  #log li.bad { border-left-color: #ff6b6b; }
+  #log li.find { border-left-color: #ffcf5c; }
+  #controls {
+    height: 52px; flex: 0 0 52px; display: flex; align-items: center; gap: 20px;
+    padding: 0 18px; background: #0a1122; border-top: 1px solid #22345c;
+    font-size: 13px; color: #9fb6dd;
+  }
+  #controls b { color: #dfe7f5; background: #16233f; border: 1px solid #2b4470; border-radius: 4px; padding: 1px 6px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header id="topbar">
+    <span class="game-name">DRIFTWARD</span>
+    <span class="ship-name">SURVEY SHIP MERIDIAN LARK</span>
+    <span class="spacer"></span>
+    <span id="charter">PRIME WORLDS <b>0 / 5</b></span>
+    <span id="dayclock">STAR-DAY <b>0 / 60</b></span>
+  </header>
+  <div id="mid">
+    <canvas id="map" width="892" height="616"></canvas>
+    <aside id="panel">
+      <section id="resources">
+        <h2>RESOURCES</h2>
+        <div class="gauge" id="fuelGauge">
+          <span class="gname">FUEL</span>
+          <div class="track"><div class="fill" id="fuelFill"></div></div>
+          <span class="gnum" id="fuelValue">100</span>
+        </div>
+        <div class="gauge" id="hullGauge">
+          <span class="gname">HULL</span>
+          <div class="track"><div class="fill" id="hullFill"></div></div>
+          <span class="gnum" id="hullValue">100</span>
+        </div>
+        <div id="dataRow">
+          <span class="gname">DATA</span>
+          <span id="dataValue">0</span>
+          <span class="note">survey yield, banked</span>
+        </div>
+      </section>
+      <section id="targetSection">
+        <h2>NAV TARGET</h2>
+        <div id="targetCard"><span class="none">Click a world on the chart to lay a course.<br>The line prices the trip in fuel before you burn.</span></div>
+      </section>
+      <section id="upgradesSection">
+        <h2>SALVAGED FITTINGS</h2>
+        <div id="upgradesList">None fitted yet. Derelicts drift in the Veil.</div>
+      </section>
+      <section id="logWrap">
+        <h2>SHIP'S LOG — WHAT WAS FOUND</h2>
+        <ul id="log"></ul>
+      </section>
+    </aside>
+  </div>
+  <footer id="controls">
+    <span><b>W</b> thrust</span>
+    <span><b>A</b>/<b>D</b> turn</span>
+    <span><b>S</b> retro-brake</span>
+    <span><b>E</b> scan pulse</span>
+    <span><b>F</b> survey in orbit</span>
+    <span><b>Click</b> lay a course</span>
+    <span><b>H</b> how to fly</span>
+    <span><b>P</b> pause</span>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

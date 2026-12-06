@@ -35,7 +35,7 @@ export const ECONOMY = {
 
 export const PHYSICS = {
   gravityRadius: 320, // planets pull inside this range
-  gravityStrength: 26000, // tuned so a near pass visibly bends a course
+  gravityStrength: 5200, // accel = strength * (radius/26) / distance, capped
   orbitPad: 54, // orbit ring sits this far above a planet's surface
   orbitMaxSpeed: 58, // be slower than this, inside the ring, to survey
   asteroidDamage: 7,
