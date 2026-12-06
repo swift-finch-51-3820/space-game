@@ -6,6 +6,13 @@
 
 **Driftward** — a space exploration game for the browser. You fly the survey ship *Meridian Lark* through the Veiled Expanse, a seeded star chart of twenty worlds, under a charter: survey all **5 ★ Prime Worlds** before the Veil closes on star-day 60. Flight is Newtonian — thrust, drift, retro-brake — and every burn costs **FUEL**, while every world pulls with real gravity you can slingshot off or crash into. A **scan pulse (E)** spends fuel to name the `?` blips; settling into a world's dashed **orbit ring** and surveying **(F)** banks DATA, costs 2 star-days, and changes the next move: ice giants refill your tanks, ember worlds pay rich data but scorch the hull, echo relics sing out the position of a hidden Prime World, and derelict wrecks carry upgrades (a wider scanner, thriftier sails, a plated hull). Clicking any world lays a course whose line prices the trip in fuel before you burn. The ship's log on the right records everything found. Run out of hull, days, or drift and the Lark is lost.
 
+## The screenshots
+
+1. **In flight** — thrust lit, a scan pulse rolling out, a course laid to the Prime World Nymora with its price in fuel on the nav card; two Prime Worlds already gold-ringed on the chart.
+2. **A survey comes home** — an ice giant charted, tanks siphoned full, the banner and the log agreeing; a derelict and the Shatterbelt in reach.
+3. **How to fly the Lark** — the in-game teaching screen: charter, gravity, scanning, surveying, and how the Lark is lost.
+4. **The expanse is charted** — the victory card: 5/5 Prime Worlds, 14 discoveries, 486 data brought home with 13 star-days to spare.
+
 ## Run it
 
 ```sh

@@ -5,7 +5,6 @@
 // that the game cannot draw; it only places the ship and settles the log.
 
 import { ECONOMY, WORLD_W, WORLD_H } from './config.js';
-import { KINDS } from './world.js';
 import { computeCamera } from './render.js';
 
 function bodiesOf(state, kind) {
